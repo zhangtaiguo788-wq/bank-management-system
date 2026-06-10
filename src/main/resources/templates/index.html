@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>银行账户管理系统</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, "Microsoft YaHei", sans-serif;
+            background: #f5f7fb;
+            color: #1f2937;
+        }
+
+        main {
+            max-width: 1180px;
+            margin: 36px auto;
+            padding: 0 24px 48px;
+        }
+
+        h1 {
+            margin: 0 0 12px;
+            font-size: 34px;
+        }
+
+        h2 {
+            margin: 0 0 18px;
+            font-size: 22px;
+        }
+
+        h3 {
+            margin: 0 0 12px;
+            font-size: 17px;
+        }
+
+        .subtitle {
+            margin: 0;
+            color: #4b5563;
+        }
+
+        .panel {
+            margin-top: 24px;
+            padding: 24px;
+            border: 1px solid #d8dee9;
+            border-radius: 8px;
+            background: #ffffff;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 12px;
+        }
+
+        .module-button {
+            width: 100%;
+            min-height: 58px;
+            padding: 14px 16px;
+            border: 1px solid #d9e2ef;
+            border-radius: 6px;
+            background: #fafcff;
+            color: #0f172a;
+            font-size: 16px;
+            text-align: left;
+            cursor: pointer;
+            transition: border-color .15s, background .15s, transform .15s;
+        }
+
+        .module-button:hover {
+            border-color: #409eff;
+            background: #eef6ff;
+            transform: translateY(-1px);
+        }
+
+        .actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .card {
+            padding: 18px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: #ffffff;
+        }
+
+        label {
+            display: block;
+            margin-top: 10px;
+            margin-bottom: 6px;
+            color: #374151;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            height: 38px;
+            padding: 0 10px;
+            border: 1px solid #cfd8e3;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .button-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        button.primary,
+        a.primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 38px;
+            padding: 0 14px;
+            border: 0;
+            border-radius: 6px;
+            background: #2563eb;
+            color: #ffffff;
+            font-size: 14px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        button.secondary {
+            min-height: 38px;
+            padding: 0 14px;
+            border: 1px solid #cfd8e3;
+            border-radius: 6px;
+            background: #ffffff;
+            color: #1f2937;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        pre {
+            min-height: 180px;
+            max-height: 360px;
+            overflow: auto;
+            margin: 0;
+            padding: 14px;
+            border-radius: 8px;
+            background: #111827;
+            color: #d1fae5;
+            font-size: 13px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+    </style>
+</head>
+<body>
+<main>
+    <h1>银行账户管理系统</h1>
+    <p class="subtitle">Spring Boot 3.3 + MyBatis Plus + MySQL8 + Thymeleaf 项目已启动。</p>
+
+    <section class="panel">
+        <h2>功能模块</h2>
+        <div class="grid">
+            <button class="module-button" onclick="login()">用户登录</button>
+            <button class="module-button" onclick="getAccounts()">银行账户管理</button>
+            <button class="module-button" onclick="deposit()">存款</button>
+            <button class="module-button" onclick="withdraw()">取款</button>
+            <button class="module-button" onclick="applyLoan()">贷款</button>
+            <button class="module-button" onclick="repayLoan()">还款</button>
+            <button class="module-button" onclick="getTransactions()">交易流水查询</button>
+            <button class="module-button" onclick="getLogsTip()">操作日志记录</button>
+            <button class="module-button" onclick="getDashboard()">数据统计</button>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>快速操作</h2>
+        <div class="actions">
+            <div class="card">
+                <h3>账户管理</h3>
+                <label for="editAccountId">账户ID</label>
+                <input id="editAccountId" type="number" placeholder="修改或删除时填写">
+
+                <label for="newAccountNo">账户号</label>
+                <input id="newAccountNo" value="100000000003">
+
+                <label for="newAccountName">账户姓名</label>
+                <input id="newAccountName" value="王五">
+
+                <label for="newIdCard">身份证号</label>
+                <input id="newIdCard" value="420100199903030033">
+
+                <label for="newPhone">手机号</label>
+                <input id="newPhone" value="13800000003">
+
+                <div class="button-row">
+                    <button class="primary" onclick="createAccount()">新增账户</button>
+                    <button class="secondary" onclick="updateAccount()">修改账户</button>
+                    <button class="secondary" onclick="deleteAccount()">删除账户</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>账户交易</h3>
+                <label for="accountNo">账户号</label>
+                <input id="accountNo" value="100000000001">
+
+                <label for="amount">金额</label>
+                <input id="amount" type="number" min="0.01" step="0.01" value="100">
+
+                <div class="button-row">
+                    <button class="primary" onclick="deposit()">存款</button>
+                    <button class="secondary" onclick="withdraw()">取款</button>
+                    <button class="secondary" onclick="getTransactions()">查询流水</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>贷款业务</h3>
+                <label for="accountId">账户ID</label>
+                <input id="accountId" type="number" value="1">
+
+                <label for="loanAmount">贷款金额</label>
+                <input id="loanAmount" type="number" min="0.01" step="0.01" value="1000">
+
+                <label for="interestRate">贷款利率</label>
+                <input id="interestRate" type="number" min="0" step="0.0001" value="0.0500">
+
+                <label for="loanId">还款贷款ID</label>
+                <input id="loanId" type="number" placeholder="申请贷款后填写 loanId">
+
+                <div class="button-row">
+                    <button class="primary" onclick="applyLoan()">申请贷款</button>
+                    <button class="secondary" onclick="repayLoan()">还款</button>
+                    <button class="secondary" onclick="getLoans()">查看贷款</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>查询与导出</h3>
+                <div class="button-row">
+                    <button class="primary" onclick="getAccounts()">查询账户</button>
+                    <button class="secondary" onclick="getDashboard()">首页统计</button>
+                    <button class="secondary" onclick="getMonthly()">月度交易</button>
+                    <button class="secondary" onclick="getDepositLoan()">存款贷款占比</button>
+                    <button class="secondary" onclick="getOperationLogs()">查看日志</button>
+                    <a class="primary" href="/transaction/export">导出Excel</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>接口返回结果</h2>
+        <pre id="result">点击上方按钮后，这里会显示接口返回结果。</pre>
+    </section>
+</main>
+
+<script>
+    const resultBox = document.getElementById('result');
+
+    function show(data) {
+        resultBox.textContent = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+    }
+
+    function value(id) {
+        return document.getElementById(id).value.trim();
+    }
+
+    async function request(url, options = {}) {
+        const response = await fetch(url, {
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Username': 'admin'
+            },
+            ...options
+        });
+        const contentType = response.headers.get('content-type') || '';
+        if (contentType.includes('application/json')) {
+            return response.json();
+        }
+        return response.text();
+    }
+
+    async function run(title, action) {
+        try {
+            show(`${title}处理中...`);
+            const data = await action();
+            show(data);
+        } catch (error) {
+            show(`${title}失败：${error.message}`);
+        }
+    }
+
+    function login() {
+        return run('登录', () => request('/login', {
+            method: 'POST',
+            body: JSON.stringify({ username: 'admin', password: '123456' })
+        }));
+    }
+
+    function getAccounts() {
+        return run('查询账户', () => request('/accounts'));
+    }
+
+    function createAccount() {
+        return run('新增账户', () => request('/accounts', {
+            method: 'POST',
+            body: JSON.stringify({
+                userId: 1,
+                accountNo: value('newAccountNo'),
+                accountName: value('newAccountName'),
+                idCard: value('newIdCard'),
+                phone: value('newPhone'),
+                accountType: 'SAVINGS',
+                balance: 0,
+                status: 1
+            })
+        }));
+    }
+
+    function updateAccount() {
+        const id = value('editAccountId');
+        if (!id) {
+            show('请先填写要修改的账户ID。');
+            return;
+        }
+        return run('修改账户', () => request(`/accounts/${encodeURIComponent(id)}`, {
+            method: 'PUT',
+            body: JSON.stringify({
+                accountNo: value('newAccountNo'),
+                accountName: value('newAccountName'),
+                idCard: value('newIdCard'),
+                phone: value('newPhone'),
+                accountType: 'SAVINGS',
+                status: 1
+            })
+        }));
+    }
+
+    function deleteAccount() {
+        const id = value('editAccountId');
+        if (!id) {
+            show('请先填写要删除的账户ID。');
+            return;
+        }
+        return run('删除账户', () => request(`/accounts/${encodeURIComponent(id)}`, {
+            method: 'DELETE'
+        }));
+    }
+
+    function deposit() {
+        return run('存款', () => request('/transactions/deposit', {
+            method: 'POST',
+            body: JSON.stringify({
+                accountNo: value('accountNo'),
+                amount: Number(value('amount')),
+                remark: '页面测试存款'
+            })
+        }));
+    }
+
+    function withdraw() {
+        return run('取款', () => request('/transactions/withdraw', {
+            method: 'POST',
+            body: JSON.stringify({
+                accountNo: value('accountNo'),
+                amount: Number(value('amount')),
+                remark: '页面测试取款'
+            })
+        }));
+    }
+
+    function getTransactions() {
+        return run('查询流水', () => request(`/transactions?accountNo=${encodeURIComponent(value('accountNo'))}`));
+    }
+
+    function applyLoan() {
+        return run('申请贷款', () => request('/loans', {
+            method: 'POST',
+            body: JSON.stringify({
+                accountId: Number(value('accountId')),
+                loanAmount: Number(value('loanAmount')),
+                interestRate: Number(value('interestRate'))
+            })
+        }));
+    }
+
+    function repayLoan() {
+        const loanId = value('loanId');
+        if (!loanId) {
+            show('请先填写要还款的 loanId。');
+            return;
+        }
+        return run('还款', () => request(`/loans/${encodeURIComponent(loanId)}/repay`, {
+            method: 'POST'
+        }));
+    }
+
+    function getLoans() {
+        return run('查看贷款', () => request('/loans'));
+    }
+
+    function getDashboard() {
+        return run('数据统计', () => request('/dashboard/summary'));
+    }
+
+    function getMonthly() {
+        return run('月度交易统计', () => request('/dashboard/monthlyTransaction'));
+    }
+
+    function getDepositLoan() {
+        return run('存款与贷款占比', () => request('/dashboard/depositLoan'));
+    }
+
+    function getLogsTip() {
+        return getOperationLogs();
+    }
+
+    function getOperationLogs() {
+        return run('查看操作日志', () => request('/operation-logs'));
+    }
+</script>
+</body>
+</html>

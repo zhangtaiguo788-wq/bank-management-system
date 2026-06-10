@@ -1,0 +1,50 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: bank-management-system
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/bank_system?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456
+  thymeleaf:
+    cache: false
+    prefix: classpath:/templates/
+    suffix: .html
+    mode: HTML
+    encoding: UTF-8
+
+mybatis-plus:
+  mapper-locations: classpath:/mapper/*.xml
+  type-aliases-package: com.bank.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+logging:
+  level:
+    com.bank: debug
+
+bank:
+  credit-score:
+    base-score: 55
+    income-unit: 1000
+    income-weight: 1.2
+    income-max-bonus: 22
+    ideal-age: 35
+    age-weight: 0.45
+    age-max-bonus: 10
+    work-year-weight: 2.0
+    work-year-max-bonus: 14
+    historical-loan-weight: 1.5
+    historical-loan-max-bonus: 8
+    overdue-penalty: 8.0
+    debt-ratio-penalty-weight: 12.0

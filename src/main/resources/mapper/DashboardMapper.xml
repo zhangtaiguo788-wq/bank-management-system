@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bank.mapper.DashboardMapper">
+
+    <select id="selectSummary" resultType="com.bank.vo.DashboardVO">
+        SELECT
+            (SELECT COUNT(1) FROM account) AS totalAccount,
+            (SELECT IFNULL(SUM(amount), 0) FROM transaction_record WHERE transaction_type = 'DEPOSIT') AS totalDeposit,
+            (SELECT IFNULL(SUM(loan_amount), 0) FROM loan WHERE COALESCE(audit_status, 'APPROVED') = 'APPROVED') AS totalLoan,
+            (SELECT COUNT(1) FROM transaction_record) AS totalTransaction
+    </select>
+
+    <select id="selectMonthlyTransaction" resultType="com.bank.vo.MonthlyTransactionVO">
+        WITH RECURSIVE months AS (
+            SELECT CAST(DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 11 MONTH), '%Y-%m-01') AS DATE) AS month_date
+            UNION ALL
+            SELECT DATE_ADD(month_date, INTERVAL 1 MONTH)
+            FROM months
+            WHERE month_date &lt; CAST(DATE_FORMAT(CURDATE(), '%Y-%m-01') AS DATE)
+        )
+        SELECT
+            DATE_FORMAT(m.month_date, '%Y-%m') AS month,
+            COUNT(tr.id) AS count
+        FROM months m
+        LEFT JOIN transaction_record tr
+            ON DATE_FORMAT(tr.create_time, '%Y-%m') = DATE_FORMAT(m.month_date, '%Y-%m')
+        GROUP BY m.month_date
+        ORDER BY m.month_date ASC
+    </select>
+
+    <select id="selectDepositLoan" resultType="com.bank.vo.ChartItemVO">
+        SELECT '存款' AS name, IFNULL(SUM(amount), 0) AS value
+        FROM transaction_record
+        WHERE transaction_type = 'DEPOSIT'
+        UNION ALL
+        SELECT '贷款' AS name, IFNULL(SUM(loan_amount), 0) AS value
+        FROM loan
+        WHERE COALESCE(audit_status, 'APPROVED') = 'APPROVED'
+    </select>
+
+    <select id="selectCreditLevelDistribution" resultType="com.bank.vo.ChartItemVO">
+        WITH levels AS (
+            SELECT 'A' AS credit_level, 'A级人数' AS label_name
+            UNION ALL SELECT 'B', 'B级人数'
+            UNION ALL SELECT 'C', 'C级人数'
+            UNION ALL SELECT 'D', 'D级人数'
+        ),
+        latest AS (
+            SELECT account_id, credit_level
+            FROM (
+                SELECT
+                    account_id,
+                    credit_level,
+                    ROW_NUMBER() OVER (PARTITION BY account_id ORDER BY assessment_time DESC, id DESC) AS rn
+                FROM credit_assessment
+            ) t
+            WHERE t.rn = 1
+        )
+        SELECT
+            levels.label_name AS name,
+            CAST(COUNT(latest.account_id) AS DECIMAL(18, 2)) AS value
+        FROM levels
+        LEFT JOIN latest ON latest.credit_level = levels.credit_level
+        GROUP BY levels.credit_level, levels.label_name
+        ORDER BY levels.credit_level
+    </select>
+
+    <select id="selectLoanAuditStatus" resultType="com.bank.vo.ChartItemVO">
+        WITH statuses AS (
+            SELECT 'APPROVED' AS audit_status, '通过数量' AS label_name
+            UNION ALL SELECT 'REJECTED', '拒绝数量'
+            UNION ALL SELECT 'PENDING_REVIEW', '待审核数量'
+        )
+        SELECT
+            statuses.label_name AS name,
+            CAST(COUNT(loan.loan_id) AS DECIMAL(18, 2)) AS value
+        FROM statuses
+        LEFT JOIN loan
+            ON COALESCE(loan.audit_status, 'APPROVED') = statuses.audit_status
+        GROUP BY statuses.audit_status, statuses.label_name
+        ORDER BY FIELD(statuses.audit_status, 'APPROVED', 'REJECTED', 'PENDING_REVIEW')
+    </select>
+</mapper>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bank.mapper.TransactionRecordMapper">
+
+    <select id="selectExportList" resultType="com.bank.vo.TransactionExportVO">
+        SELECT
+            tr.id AS transactionId,
+            a.account_no AS accountNo,
+            tr.transaction_type AS transactionType,
+            tr.amount AS amount,
+            tr.before_balance AS beforeBalance,
+            tr.balance_after AS afterBalance,
+            tr.create_time AS createTime
+        FROM transaction_record tr
+        INNER JOIN account a ON tr.account_id = a.id
+        <where>
+            <if test="accountNo != null and accountNo != ''">
+                AND a.account_no = #{accountNo}
+            </if>
+            <if test="startTime != null">
+                AND tr.create_time &gt;= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND tr.create_time &lt;= #{endTime}
+            </if>
+        </where>
+        ORDER BY tr.create_time DESC, tr.id DESC
+    </select>
+</mapper>

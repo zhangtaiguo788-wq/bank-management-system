@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bank.mapper.CreditAssessmentMapper">
+
+    <select id="selectLatestByAccountId" resultType="com.bank.entity.CreditAssessment">
+        SELECT
+            id,
+            account_id,
+            credit_score,
+            monthly_income,
+            existing_debt,
+            overdue_count,
+            age,
+            work_years,
+            historical_loan_count,
+            credit_level,
+            assessment_time,
+            create_time,
+            update_time
+        FROM credit_assessment
+        WHERE account_id = #{accountId}
+        ORDER BY assessment_time DESC, id DESC
+        LIMIT 1
+    </select>
+</mapper>
